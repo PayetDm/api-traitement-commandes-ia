@@ -47,7 +47,7 @@
 
 | STRIDE | Menace concrète | Mitigation actuelle | Statut |
 |---|---|---|---|
-| **S** | Prompt injection indirecte | Aucune défense dédiée (uniquement test basique) | ❌ (Priorité Phase 3) |
+| **S** | Prompt injection indirecte | **Mitigation implémentée** : Filtre d'entrée (Banlist), Prompt Hardening (balises `<email>`) et Sanity Check Python (recalcul déterministe) | ✅ **Corrigé** |
 | **T** | Sortie LLM malformée / piégée | `_nettoyer_json_llm` + validation Pydantic (`CommandeIAOutput`) | ✅ |
 | **I** | Exfiltration de PII par le LLM | LLM local = pas d'accès réseau | ✅ (Par design) |
 | **D** | LLM surchargé / crash | Circuit breaker + fallback règles | ✅ |
@@ -60,7 +60,7 @@
 | # | Risque | Prob. | Impact | Sévérité | Priorité |
 |---|---|---|---|---|---|
 | R1 | Compromission clé API (pas de rotation, .env) | Moyenne | Critique | 🟠 Fort | **Phase 1.3** |
-| R2 | Prompt injection LLM (pas de défense) | Haute | Élevé | 🔴 Critique | **Phase 3** |
+| R2 | Prompt injection LLM | ~~Haute~~ | Élevé | ✅ **Traité** | Terminé |
 | R3 | ~~Pas de RBAC (1 clé = tous droits)~~ | - | - | ✅ **Traité** | Terminé |
 | R4 | PII en clair dans PostgreSQL + traces Langfuse | Haute | Élevé (RGPD) | 🟠 Fort | **Phase 3** |
 | R5 | Pas d'audit log structuré (repudiation) | Haute | Moyen | 🟡 Moyen | **Phase 1.2** |
