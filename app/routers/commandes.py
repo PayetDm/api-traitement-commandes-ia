@@ -11,9 +11,12 @@ from app.services import analyser_mail_avec_llm
 from app.models import Article, Commande
 from app.schemas import CommandeStatutUpdate, CommandeSchema, RedirectionInput
 
-# --- NOUVEAUX IMPORTS DE SÉCURITÉ (RBAC) ---
+# --- IMPORTS DE SÉCURITÉ (RBAC) ---
 from app.security.auth import require_role, User
 from app.security.roles import Role
+
+# --- NOUVEL IMPORT : Confidentialité (RGPD) ---
+from app.security.pii import anonymiser_donnees_sensibles
 
 router = APIRouter(tags=["Commandes"])
 logger = logging.getLogger(__name__)
@@ -43,6 +46,11 @@ def _analyser_en_arriere_plan(contenu_email: str, message_id: str | None = None)
     """Traite l'e-mail en arrière-plan et enregistre la commande en base."""
     db = SessionLocal()
     try:
+        # 🛡️ COUCHE 0 : Confidentialité (RGPD)
+        # On masque les données PII avant de les stocker en base de données
+        contenu_email_securise = anonymiser_donnees_sensibles(contenu_email)
+        
+        # On envoie le texte brut au service (qui va lui-même le sécuriser avant d'appeler le LLM)
         data = analyser_mail_avec_llm(contenu_email)
         articles = [Article(**article) for article in data.get("articles", [])]
 
@@ -65,7 +73,7 @@ def _analyser_en_arriere_plan(contenu_email: str, message_id: str | None = None)
         commande = Commande(
             client=client_final,
             message_id=message_id,
-            contenu_email=contenu_email,
+            contenu_email=contenu_email_securise,  # <--- On stocke la version masquée !
             montant_total=montant,
             urgente=1 if data.get("urgente", False) else 0,
             statut=statut_initial,

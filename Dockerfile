@@ -14,6 +14,9 @@ COPY requirements.txt /code/requirements.txt
 # 4. Installer les dépendances sans garder les fichiers d'installation en cache
 RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
 
+# 🛡️ Télécharger le modèle NLP requis par Presidio (Sécurité RGPD)
+RUN python -m spacy download en_core_web_lg
+
 # 5. Copier le reste du code dans le conteneur
 COPY . /code
 

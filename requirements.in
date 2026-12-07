@@ -27,3 +27,7 @@ requests
 pytest
 httpx
 pylint
+
+# --- Presidio RGPD ---
+presidio-analyzer  
+presidio-anonymizer
